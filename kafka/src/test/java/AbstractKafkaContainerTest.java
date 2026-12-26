@@ -4,7 +4,8 @@ import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
-import io.github.wooenrico.kafka.sender.SenderProperties;
+
+import java.util.Properties;
 
 @Testcontainers
 public abstract class AbstractKafkaContainerTest {
@@ -12,17 +13,16 @@ public abstract class AbstractKafkaContainerTest {
     @Container
     static final KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
 
-    protected SenderProperties senderProperties;
+    protected Properties senderProperties;
     protected ExecutorConsumerProperties consumerProperties;
 
     @BeforeEach
     void setUp() {
         // Set up sender properties
-        senderProperties = new SenderProperties();
-        senderProperties.setEnabled(true);
-        senderProperties.addProperties("bootstrap.servers", kafka.getBootstrapServers());
-        senderProperties.addProperties("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
-        senderProperties.addProperties("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+        senderProperties = new Properties();
+        senderProperties.put("bootstrap.servers", kafka.getBootstrapServers());
+        senderProperties.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+        senderProperties.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
 
         // Set up consumer properties
         consumerProperties = new ExecutorConsumerProperties();

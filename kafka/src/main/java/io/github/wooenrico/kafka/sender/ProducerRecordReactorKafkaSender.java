@@ -1,20 +1,20 @@
 package io.github.wooenrico.kafka.sender;
 
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.serialization.Serializer;
 import reactor.core.publisher.Mono;
-import reactor.kafka.sender.SenderResult;
 
-import java.util.function.Consumer;
+import java.util.Properties;
 
-public abstract class ProducerRecordReactorKafkaSender<K, V> extends ReactorKafkaSender<K, V, ProducerRecord<K, V>> {
+public abstract class ProducerRecordReactorKafkaSender<K, V> extends ReactorKafkaSender<K, V> {
 
-    public ProducerRecordReactorKafkaSender(SenderProperties properties, Serializer<K> keySerializer, Serializer<V> valueSerializer) {
+    public ProducerRecordReactorKafkaSender(Properties properties, Serializer<K> keySerializer, Serializer<V> valueSerializer) {
         super(properties, keySerializer, valueSerializer);
     }
 
-    public ProducerRecordReactorKafkaSender(SenderProperties properties, Serializer<K> keySerializer, Serializer<V> valueSerializer, Consumer<SenderResult<ProducerRecord<K, V>>> senderResultConsumer) {
-        super(properties, keySerializer, valueSerializer, senderResultConsumer);
+    ProducerRecordReactorKafkaSender(Properties properties, Serializer<K> keySerializer, Serializer<V> valueSerializer, KafkaProducer<K, V> kafkaProducer) {
+        super(properties, keySerializer, valueSerializer, kafkaProducer);
     }
 
     /**
@@ -22,7 +22,7 @@ public abstract class ProducerRecordReactorKafkaSender<K, V> extends ReactorKafk
      * @param value 数据
      * @return Mono
      */
-    public Mono<Void> send(String topic, V value) {
+    public Mono<RecordMetadata> send(String topic, V value) {
         return this.send(topic, null, value);
     }
 
@@ -32,7 +32,7 @@ public abstract class ProducerRecordReactorKafkaSender<K, V> extends ReactorKafk
      * @param value 数据
      * @return Mono
      */
-    public Mono<Void> send(String topic, K key, V value) {
+    public Mono<RecordMetadata> send(String topic, K key, V value) {
         return this.send(topic, null, key, value);
     }
 
@@ -43,7 +43,7 @@ public abstract class ProducerRecordReactorKafkaSender<K, V> extends ReactorKafk
      * @param value     数据
      * @return Mono
      */
-    public Mono<Void> send(String topic, Integer partition, K key, V value) {
+    public Mono<RecordMetadata> send(String topic, Integer partition, K key, V value) {
         return this.send(topic, partition, null, key, value);
     }
 
@@ -55,8 +55,7 @@ public abstract class ProducerRecordReactorKafkaSender<K, V> extends ReactorKafk
      * @param value     数据
      * @return Mono
      */
-    public Mono<Void> send(String topic, Integer partition, Long timestamp, K key, V value) {
-        ProducerRecord<K, V> producerRecord = new ProducerRecord<>(topic, partition, timestamp, key, value);
-        return super.send(producerRecord, producerRecord);
+    public Mono<RecordMetadata> send(String topic, Integer partition, Long timestamp, K key, V value) {
+        return super.send(new ProducerRecord<>(topic, partition, timestamp, key, value));
     }
 }

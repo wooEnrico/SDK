@@ -25,7 +25,7 @@ public class CustomReactorSenderIT extends AbstractKafkaContainerTest {
 
         CountDownLatch countDownLatch = new CountDownLatch(100);
 
-        KafkaProducer<String, String> stringStringKafkaProducer = new KafkaProducer<>(this.senderProperties.getProperties());
+        KafkaProducer<String, String> stringStringKafkaProducer = new KafkaProducer<>(this.senderProperties);
 
         MySender<String, String> stringStringMySender = new MySender<>(stringStringKafkaProducer);
 

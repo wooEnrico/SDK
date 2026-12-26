@@ -1,6 +1,7 @@
 package io.github.wooenrico.kafka.sender;
 
 import org.apache.kafka.clients.producer.Callback;
+import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.serialization.Serializer;
@@ -9,19 +10,28 @@ import java.io.Closeable;
 import java.util.Properties;
 import java.util.concurrent.Future;
 
-public abstract class KafkaProducer<K, V> implements Closeable {
+public class KafkaProducer<K, V> implements Closeable {
 
     protected final Properties properties;
     protected final Serializer<K> keySerializer;
     protected final Serializer<V> valueSerializer;
 
-    private final org.apache.kafka.clients.producer.KafkaProducer<K, V> kafkaProducer;
+    private final Producer<K, V> kafkaProducer;
 
     public KafkaProducer(Properties properties, Serializer<K> keySerializer, Serializer<V> valueSerializer) {
+        this(properties, keySerializer, valueSerializer,
+                new org.apache.kafka.clients.producer.KafkaProducer<>(properties, keySerializer, valueSerializer));
+    }
+
+    KafkaProducer(Properties properties, Serializer<K> keySerializer, Serializer<V> valueSerializer, Producer<K, V> kafkaProducer) {
         this.properties = properties;
         this.keySerializer = keySerializer;
         this.valueSerializer = valueSerializer;
-        this.kafkaProducer = new org.apache.kafka.clients.producer.KafkaProducer<>(this.properties, this.keySerializer, this.valueSerializer);
+        this.kafkaProducer = kafkaProducer;
+    }
+
+    protected Producer<K, V> getKafkaProducer() {
+        return this.kafkaProducer;
     }
 
     @Override
