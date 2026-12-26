@@ -36,7 +36,7 @@ public class TestConfig {
     @Bean("defaultReactorKafkaSender")
     @ConditionalOnProperty(name = "kafka.sender.test.enabled", matchIfMissing = false, havingValue = "true")
     public DefaultReactorKafkaSender reactorKafkaSender(KafkaProperties kafkaProperties) {
-        return new DefaultReactorKafkaSender(kafkaProperties.getSenderProperties("test"));
+        return new DefaultReactorKafkaSender(kafkaProperties.getSenderProperties("test").getProperties());
     }
 
     @Bean

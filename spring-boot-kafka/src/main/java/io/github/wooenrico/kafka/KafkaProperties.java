@@ -1,7 +1,5 @@
 package io.github.wooenrico.kafka;
 
-import io.github.wooenrico.kafka.sender.SenderProperties;
-
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
